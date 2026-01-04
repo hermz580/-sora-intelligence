@@ -833,14 +833,17 @@ app.register_blueprint(download_bp, url_prefix='/api/download')
 app.register_blueprint(curation_bp, url_prefix='/api/curation')
 
 # Initialize database on startup
-@app.before_first_request
 def initialize_database():
-    """Initialize database on first request"""
+    """Initialize database on startup"""
     try:
         init_database()
         logger.info("Database initialized successfully")
     except Exception as e:
         logger.error(f"Error initializing database: {e}")
+
+# Run initialization
+with app.app_context():
+    initialize_database()
 
 # Error handlers
 @app.errorhandler(404)

@@ -26,6 +26,7 @@ class SoraScraper:
         
     def setup_driver(self):
         """Initialize Selenium WebDriver with proper configuration"""
+        import os
         chrome_options = Options()
         
         if self.headless:
@@ -37,8 +38,19 @@ class SoraScraper:
         chrome_options.add_argument('--window-size=1920,1080')
         chrome_options.add_argument(f'--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
         
+        selenium_url = os.getenv('SELENIUM_URL')
+        
         try:
-            self.driver = webdriver.Chrome(options=chrome_options)
+            if selenium_url:
+                logger.info(f"Connecting to remote Selenium at {selenium_url}")
+                self.driver = webdriver.Remote(
+                    command_executor=selenium_url,
+                    options=chrome_options
+                )
+            else:
+                logger.info("Initializing local WebDriver")
+                self.driver = webdriver.Chrome(options=chrome_options)
+                
             self.wait = WebDriverWait(self.driver, self.timeout)
             logger.info("WebDriver initialized successfully")
         except Exception as e:

@@ -1,354 +1,192 @@
-# Sora Market Intelligence System
-
-A comprehensive automated market intelligence system that monitors Sora's public Explore feed, analyzes trending content, identifies top creators, and enables systematic outreach for building a collaborative creator community and YouTube content strategy.
-
-## 🚀 Features
-
-- **Automated Web Scraping**: Extracts public metadata from sora.com/explore using Selenium
-- **Data Storage**: Persistent PostgreSQL database for trend analysis
-- **Analytics Engine**: Processes engagement metrics and identifies patterns
-- **Creator Ranking System**: Scores and categorizes top performers
-- **Outreach Automation**: Generates personalized collaboration requests
-- **Dashboard Interface**: Visualizes trends and manages creator relationships
-- **YouTube Integration**: Tracks which content strategies perform best
-
-## 🛠 Technology Stack
-
-- **Backend**: Python 3.11+, Flask, SQLAlchemy
-- **Frontend**: React, Chart.js, Styled Components
-- **Database**: PostgreSQL
-- **Scraping**: Selenium WebDriver, BeautifulSoup4
-- **Task Scheduling**: APScheduler
-- **Containerization**: Docker, Docker Compose
-
-## 📋 Prerequisites
-
-- Docker and Docker Compose
-- Python 3.11+ (for local development)
-- Node.js 18+ (for frontend development)
-- PostgreSQL (if running without Docker)
-
-## 🚀 Quick Start
-
-### Using Docker (Recommended)
-
-1. Clone the repository:
-```bash
-git clone <repository-url>
-cd sora-intelligence
-```
-
-2. Copy environment configuration:
-```bash
-cp .env.example .env
-```
-
-3. Edit `.env` file with your configuration
-
-4. Start the system:
-```bash
-docker-compose up -d
-```
-
-5. Access the dashboard:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:5000
-- API Documentation: http://localhost:5000/api/health
-
-### Local Development
-
-1. Set up Python environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-2. Set up PostgreSQL database:
-```bash
-createdb sora_intel
-```
-
-3. Configure environment:
-```bash
-cp .env.example .env
-# Edit .env with your database credentials
-```
-
-4. Initialize database:
-```bash
-python models/database.py
-```
-
-5. Start backend:
-```bash
-python api/flask_app.py
-```
-
-6. Start frontend (in separate terminal):
-```bash
-cd frontend
-npm install
-npm start
-```
-
-## 📊 System Architecture
-
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Web Scraper   │───▶│   Database      │───▶│   Analytics     │
-│   (Selenium)    │    │   (PostgreSQL)  │    │   Engine        │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-                                │                       │
-                                ▼                       ▼
-                        ┌─────────────────┐    ┌─────────────────┐
-                        │   Flask API     │    │   Outreach      │
-                        │   Backend       │    │   Manager       │
-                        └─────────────────┘    └─────────────────┘
-                                │                       │
-                                ▼                       ▼
-                        ┌─────────────────┐    ┌─────────────────┐
-                        │   React         │    │   YouTube       │
-                        │   Frontend      │    │   Integration   │
-                        └─────────────────┘    └─────────────────┘
-```
-
-## 📁 Project Structure
-
-```
-sora-intelligence/
-├── api/                    # Flask REST API
-│   ├── flask_app.py       # Main Flask application
-│   └── routes/            # API route modules
-├── analytics/             # Analytics engine
-│   └── trend_analyzer.py  # Trend analysis logic
-├── scraper/               # Web scraping
-│   └── sora_scraper.py    # Sora scraping implementation
-├── outreach/              # Outreach automation
-│   └── collaboration_manager.py
-├── models/                # Database models
-│   └── database.py        # SQLAlchemy models
-├── scheduler/             # Task scheduling
-│   └── tasks.py           # APScheduler tasks
-├── frontend/              # React dashboard
-│   ├── src/
-│   │   ├── components/    # React components
-│   │   ├── services/      # API services
-│   │   └── App.jsx        # Main React app
-│   └── package.json
-├── docker/                # Docker configuration
-│   ├── Dockerfile.backend
-│   ├── Dockerfile.frontend
-│   ├── Dockerfile.scheduler
-│   └── init.sql
-├── docker-compose.yml     # Docker Compose configuration
-├── requirements.txt       # Python dependencies
-├── .env.example          # Environment configuration template
-└── README.md
-```
-
-## 🔧 Configuration
-
-### Environment Variables
-
-Copy `.env.example` to `.env` and configure:
-
-```bash
-# Database
-DATABASE_URL=postgresql://user:pass@localhost:5432/sora_intel
-
-# Flask
-FLASK_SECRET_KEY=your-secret-key-here
-FLASK_HOST=0.0.0.0
-FLASK_PORT=5000
-
-# Scraping
-MAX_VIDEOS_PER_SCRAPE=500
-SCRAPE_INTERVAL_HOURS=6
-```
-
-### Database Schema
-
-The system uses PostgreSQL with the following main tables:
-
-- **videos**: Stores video metadata and engagement metrics
-- **creators**: Creator profiles and ranking information
-- **trends**: Identified trends and patterns
-- **outreach_log**: Outreach message tracking
-- **style_tags**: Video categorization tags
-
-## 📊 API Endpoints
-
-### Videos
-- `GET /api/videos` - List videos with pagination and filtering
-- `GET /api/videos/:id` - Get specific video details
-
-### Creators
-- `GET /api/creators` - List creators with pagination and filtering
-- `GET /api/creators/:id` - Get specific creator details
-- `PUT /api/creators/:id` - Update creator information
-- `GET /api/creators/ranked` - Get ranked creators
-
-### Analytics
-- `GET /api/analytics/summary` - Get analytics summary
-- `GET /api/analytics/viral` - Get viral content analysis
-- `GET /api/analytics/trends` - Get trend analysis
-
-### Outreach
-- `GET /api/outreach/recommendations` - Get outreach recommendations
-- `POST /api/outreach/send` - Send outreach message
-- `POST /api/outreach/batch` - Send batch outreach
-- `GET /api/outreach/effectiveness` - Get effectiveness metrics
-
-### Dashboard
-- `GET /api/dashboard/summary` - Get dashboard summary data
-
-## 🔍 Scraping Configuration
-
-The scraper can be configured via environment variables:
-
-- `MAX_VIDEOS_PER_SCRAPE`: Maximum videos to scrape per run (default: 500)
-- `SCRAPE_INTERVAL_HOURS`: Hours between scrapes (default: 6)
-- `SELENIUM_TIMEOUT`: WebDriver timeout in seconds (default: 15)
-
-## 📈 Analytics Features
-
-### Engagement Metrics
-- Total views, likes, comments, shares
-- Average engagement rates
-- Viral content identification (top 10%)
-
-### Trend Analysis
-- Trending themes from titles/descriptions
-- Prompt pattern analysis
-- Aspect ratio performance comparison
-- Creator ranking algorithm
-
-### Outreach Effectiveness
-- Response rate tracking
-- Template performance comparison
-- Follow-up scheduling
-
-## 🎯 Creator Ranking Algorithm
-
-Creators are ranked based on:
-- **Total Engagement** (40%): Sum of likes, comments, shares
-- **Average Engagement Rate** (30%): Consistency of performance
-- **Output Consistency** (20%): Standard deviation of engagement
-- **Growth Trajectory** (10%): Recent vs historical performance
-
-## 📧 Outreach Templates
-
-The system includes three outreach templates:
-
-1. **Top Tier**: For high-engagement creators with personalized messaging
-2. **Mid Tier**: For established creators with professional tone
-3. **Rising Star**: For emerging creators with encouraging tone
-
-## 🛡️ Compliance & Ethics
-
-✅ **Allowed**:
-- Scraping publicly visible metadata only
-- Analyzing public engagement data
-- Contacting creators via public channels
-- Using approved content with attribution
-
-❌ **Not Allowed**:
-- Downloading videos without permission
-- Scraping private/authenticated content
-- Using content without creator approval
-- Violating rate limits or terms of service
-
-## 🚨 Rate Limiting
-
-The system implements responsible scraping:
-- Maximum 1 request per 5 seconds
-- Exponential backoff on failures
-- Rotating User-Agent headers
-- Respecting robots.txt
-
-## 🔧 Development
-
-### Running Tests
-```bash
-pytest
-```
-
-### Code Formatting
-```bash
-black .
-flake8
-```
-
-### Database Migrations
-```bash
-# Create migration
-alembic revision --autogenerate -m "Description"
-
-# Apply migration
-alembic upgrade head
-```
-
-## 🚀 Production Deployment
-
-1. Set up production database
-2. Configure environment variables
-3. Build Docker images:
-```bash
-docker-compose -f docker-compose.prod.yml build
-```
-
-4. Run database migrations
-5. Start services:
-```bash
-docker-compose -f docker-compose.prod.yml up -d
-```
-
-## 📈 Monitoring
-
-- Application logs: `docker-compose logs -f`
-- Database health: Check PostgreSQL connection
-- API health: `GET /api/health`
-- Scraping status: Check scheduler logs
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-1. **Database Connection Failed**
-   - Check PostgreSQL is running
-   - Verify DATABASE_URL in .env
-   - Check network connectivity
-
-2. **Scraper Not Working**
-   - Check Selenium WebDriver
-   - Verify internet connection
-   - Check rate limiting
-
-3. **Frontend Not Loading**
-   - Check backend API is accessible
-   - Verify REACT_APP_API_URL
-   - Check CORS configuration
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🆘 Support
-
-For support and questions:
-- Create an issue in the repository
-- Check the troubleshooting section
-- Review the API documentation
-
----
-
-**Note**: This system is designed for educational and research purposes. Always respect platform terms of service and creator rights when using this tool.
+# Sora Market Intelligence System - Executive Summary
+
+## 1. Project Overview
+
+The **Sora Market Intelligence System** is a sophisticated, automated ecosystem designed to monitor, analyze, and engage with the Sora creator community. By scraping public data from `sora.com/explore`, the system provides deep insights into video generation trends, creator performance, and viral content patterns. Beyond simple analysis, it facilitates a proactive YouTube content strategy through automated outreach and a specialized curation workflow.
+
+## 2. Design Philosophy & Rationale
+
+* **Intelligence-Driven Action**: The platform is not just a data harvester; it is designed to connect the dots between raw video metrics and actionable creator collaboration.
+* **Responsible Scraping**: Implements exponential backoff, rotating headers, and strict adherence to public metadata to ensure compliance and ethical data collection.
+* **Creator-First Cooperation**: The "OK Override" system allows for rapid pre-curation while maintaining a rigorous audit trail and instant removal capabilities if creators object.
+* **Scalable Architecture**: A modular Python/Flask backend and React frontend ensure the system can handle increasing volumes of video data as the Sora platform grows.
+
+## 3. System Architecture & Data Flow
+
+The system follows a pipeline architecture:
+
+1. **Ingestion**: `SoraScraper` (Selenium) extracts metadata from the web.
+2. **Storage**: Data is persisted in a PostgreSQL DB using SQLAlchemy ORM.
+3. **Processing**: `TrendAnalyzer` calculates engagement rates, viral thresholds, and theme clusters.
+4. **Operationalization**: `CollaborationManager` recommends outreach targets; `VideoDownloader` handles curation.
+5. **Visualization**: React-based dashboard provides a Command & Control interface for all operations.
+
+## 4. Component Analysis
+
+### 4.1 Core System Orchestrator
+
+* **Filename**: `main.py`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (System Entry Point)
+* **Purpose**: Acts as the central command-line interface and orchestrator. It manages the lifecycle of scraping jobs, analytics processing, and the scheduler loop.
+* **Dependencies & Inputs**:
+  * *Inputs*: CLI arguments (`scrape`, `scheduler`, `analytics`, `init-db`), `.env` configuration.
+  * *Dependencies*: `click`, `schedule`, `scraper.sora_scraper`, `analytics.trend_analyzer`.
+* **Execution & Automation**: executed via `python main.py <command>`. The `scheduler` command enters an infinite loop for 24/7 operation.
+* **Outputs & Data Destination**:
+  * *Outputs*: Console logs (stdout/stderr).
+  * *Destination*: Triggers downstream database updates via modules.
+* **Summary of Output Data**: Operational logs, error tracebacks, and process status indicators.
+* **Potential Issues & Notes**: This is the single point of failure for the automation loop; if this process dies, all background monitoring ceases.
+
+### 4.2 Database Layer
+
+* **Filename**: `models/database.py`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (Data Backbone)
+* **Purpose**: Defines the SQLAlchemy ORM schema and handles all database connectivity, session management, and migrations.
+* **Dependencies & Inputs**:
+  * *Inputs*: Connection string from environment variables.
+  * *Dependencies*: `sqlalchemy`, `pg8000` (or `psycopg2`).
+* **Execution & Automation**: Imported by all other modules requiring persistence. `init_db()` is called manually or on startup.
+* **Outputs & Data Destination**:
+  * *Outputs*: Python objects representing database rows.
+  * *Destination*: PostgreSQL Tables (`creators`, `videos`, `trends`, `outreach_logs`).
+* **Summary of Output Data**: Structured relational data representing the entire state of the intelligence system.
+* **Potential Issues & Notes**: Schema changes require careful migration management (Alembic recommended for future).
+
+### 4.3 Intelligence Gathering
+
+* **Filename**: `scraper/sora_scraper.py`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (Primary Data Source)
+* **Purpose**: Headless browser automation engine that navigates `sora.com`, handles infinite scrolling, and parses DOM elements into structured data.
+* **Dependencies & Inputs**:
+  * *Inputs*: Target URLs (`/explore`, `/creators`), CSS Selectors.
+  * *Dependencies*: `selenium`, `webdriver_manager`, `bs4`.
+* **Execution & Automation**: Triggered by `main.py` scheduler or manual override. Runs in headless Chrome.
+* **Outputs & Data Destination**:
+  * *Outputs*: Raw dictionaries of video/creator metadata.
+  * *Destination*: Passed to `Database` for storage.
+* **Summary of Output Data**: Video Prompts, View Counts, Like Counts, Creator Handles, URLs, Timestamps.
+* **Potential Issues & Notes**: Highly sensitive to DOM changes on the target site. Requires constant selector validation.
+
+### 4.4 Analytics Engine
+
+* **Filename**: `analytics/trend_analyzer.py`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (Logic Core)
+* **Purpose**: Processes raw data to compute advanced metrics like "Engagement Rate", "Viral Velocity", and "Theme Clustering".
+* **Dependencies & Inputs**:
+  * *Inputs*: Raw video/creator records from Database.
+  * *Dependencies*: `pandas`, `numpy`, `scikit-learn` (for clustering).
+* **Execution & Automation**: Runs post-scrape or on-demand via `main.py analytics`.
+* **Outputs & Data Destination**:
+  * *Outputs*: Aggregated stats, rankings, and trend reports.
+  * *Destination*: Updates `Trend` table and `Creator` scores in DB.
+* **Summary of Output Data**: Viral thresholds, top 10 lists, growth percentages, text usage frequency.
+* **Potential Issues & Notes**: Computationally intensive as the dataset grows; may need optimized SQL queries instead of Python-side processing.
+
+### 4.5 Outreach Automation
+
+* **Filename**: `outreach/collaboration_manager.py`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (Action Module)
+* **Purpose**: Identifies high-value creators based on analytics and manages the communication lifecycle (drafting, sending, status tracking).
+* **Dependencies & Inputs**:
+  * *Inputs*: `Creator` objects with high scores, Email/DM templates.
+  * *Dependencies*: SMTP client or API (e.g., SendGrid/Gmail).
+* **Execution & Automation**: Scheduled daily via `main.py`.
+* **Outputs & Data Destination**:
+  * *Outputs*: Sent emails/messages.
+  * *Destination*: Updates `outreach_log` table.
+* **Summary of Output Data**: Timestamp of contact, template ID used, response status.
+* **Potential Issues & Notes**: High risk of being flagged as spam if heuristics are too aggressive. Strict "cool-down" periods enforced.
+
+### 4.6 Asset Management
+
+* **Filename**: `downloader/video_downloader.py`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (Curation Tool)
+* **Purpose**: Manages the physical downloading of video assets for approved creators ("OK Override" workflow). Ensures audit trails for permissions.
+* **Dependencies & Inputs**:
+  * *Inputs*: Video URLs, Authorization tokens.
+  * *Dependencies*: `requests`, `ffmpeg` (for transcoding if needed).
+* **Execution & Automation**: Triggered when a creator is marked `approved` or manually via dashboard.
+* **Outputs & Data Destination**:
+  * *Outputs*: `.mp4` video files on local disk.
+  * *Destination*: `assets/curated/` directory.
+* **Summary of Output Data**: File system paths, file sizes, checksums.
+* **Potential Issues & Notes**: Must respect copyright/DMCA take-down requests immediately.
+
+### 4.7 API Backend
+
+* **Filename**: `api/flask_app.py`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (Interface Layer)
+* **Purpose**: serves the REST API consumed by the frontend dashboard. Exposes system control and data querying capabilities.
+* **Dependencies & Inputs**:
+  * *Inputs*: HTTP Requests.
+  * *Dependencies*: `flask`, `flask-cors`, `sqlalchemy`.
+* **Execution & Automation**: Served via WSGI server (e.g., Gunicorn) or `flask run`.
+* **Outputs & Data Destination**:
+  * *Outputs*: JSON responses.
+  * *Destination*: React Frontend.
+* **Summary of Output Data**: API payloads containing tabular data, status messages, and charts.
+* **Potential Issues & Notes**: Needs strict CORS and authentication (JWT) for production safety.
+
+### 4.8 Frontend Dashboard
+
+* **Filename**: `frontend/src/App.jsx`
+* **Last Modified**: 2026-01-04
+* **Status**: **Active** (User Interface)
+* **Purpose**: The main visual entry point. Renders the control panel, charts, and management tables.
+* **Dependencies & Inputs**:
+  * *Inputs*: JSON data from `flask_app.py`.
+  * *Dependencies*: `react`, `chart.js`, `axios`.
+* **Execution & Automation**: compiled inputs via Vite/Webpack. Runs in user browser.
+* **Outputs & Data Destination**:
+  * *Outputs*: DOM updates.
+  * *Destination*: User screen.
+* **Summary of Output Data**: Visual representations of analytics and control buttons.
+* **Potential Issues & Notes**: Ensure responsive design for mobile monitoring.
+
+## 5. Data Schema Guide
+
+* **Creators**: Tracks handles, profile URLs, total engagement, and ranking scores.
+* **Videos**: Captures IDs, prompts, aspect ratios, view/like counts, and engagement rates.
+* **Trends**: Maps theme values to occurrences and total engagement depth.
+* **Outreach Log**: Records sent messages, templates used, and creator responses (accepted/declined).
+* **Analytics Snapshots**: Historical snapshots of growth metrics for long-term trend analysis.
+
+## 6. Project Setup & Installation
+
+1. **Clone & Navigate**: `git clone <repo_url> && cd -sora-intelligence`
+2. **Environment**: `cp .env.example .env` (Configure `DATABASE_URL` and `FLASK_SECRET_KEY`).
+3. **Docker (Streamlined)**: `docker-compose up -d`
+4. **Local Python**:
+    * `python -m venv venv`
+    * `pip install -r requirements.txt`
+    * `python main.py init-db`
+
+## 7. How to Run the Platform
+
+* **Start Backend**: `python main.py scheduler` (Starts automated scraping and analysis).
+* **Start Analytics**: `python main.py analytics --full-report`
+* **Launch Dashboard**: `cd frontend && npm start`
+* **Trigger Scraping**: `python main.py scrape --max-videos 200`
+
+## 8. Proposed Conventions & Best Practices
+
+* **Naming**: Use snake_case for Python variables/functions; PascalCase for React components.
+* **Error Handling**: All scraping operations must use the `scrape_with_retry` method to handle transient network issues.
+* **Curation**: Never move a video to the `curated/` folder without adding `curation_notes`.
+* **Outreach**: Respect `contact_status`; do not re-contact creators marked as `declined` or `no_response` within 30 days.
+
+## 9. Action Plan & Next Steps
+
+1. **Phase 1**: Finalize PostgreSQL connection strings and run `init-db`.
+2. **Phase 2**: Execute a pilot scrape of 50 videos to verify `SoraScraper` selector stability.
+3. **Phase 3**: Verify `TrendAnalyzer` logic with pilot data.
+4. **Phase 4**: Test the "OK Override" download workflow.
+5. **Phase 5**: Full dashboard deployment and YouTube integration test.

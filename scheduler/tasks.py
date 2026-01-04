@@ -77,7 +77,7 @@ class TaskScheduler:
         try:
             # Schedule scraping every 6 hours
             self.scheduler.add_job(
-                func=self.scrape_sora_feed,
+                func=scrape_sora_feed_job,
                 trigger='interval',
                 hours=6,
                 id='scrape_sora_feed',
@@ -94,7 +94,7 @@ class TaskScheduler:
         try:
             # Schedule analysis daily at 9 AM
             self.scheduler.add_job(
-                func=self.analyze_trends,
+                func=analyze_trends_job,
                 trigger='cron',
                 hour=9,
                 minute=0,
@@ -112,7 +112,7 @@ class TaskScheduler:
         try:
             # Schedule outreach recommendations daily at 10 AM
             self.scheduler.add_job(
-                func=self.generate_outreach_recommendations,
+                func=generate_outreach_recommendations_job,
                 trigger='cron',
                 hour=10,
                 minute=0,
@@ -130,7 +130,7 @@ class TaskScheduler:
         try:
             # Schedule weekly report on Monday at 10 AM
             self.scheduler.add_job(
-                func=self.generate_weekly_report,
+                func=generate_weekly_report_job,
                 trigger='cron',
                 day_of_week='mon',
                 hour=10,
@@ -143,7 +143,9 @@ class TaskScheduler:
             
         except Exception as e:
             logger.error(f"Error adding report job: {e}")
-    
+
+# Standalone worker instance
+class TaskWorker:
     def scrape_sora_feed(self):
         """Scrape Sora explore feed"""
         logger.info("Starting scheduled scraping job")
@@ -372,6 +374,23 @@ Total Views: {metrics.get('total_views', 0):,}
             
         except Exception as e:
             logger.error(f"Error running jobs: {e}")
+
+# Helper functions for APScheduler (must be module-level for serialization)
+def scrape_sora_feed_job():
+    TaskWorker().scrape_sora_feed()
+
+def analyze_trends_job():
+    TaskWorker().analyze_trends()
+
+def generate_outreach_recommendations_job():
+    TaskWorker().generate_outreach_recommendations()
+
+def generate_weekly_report_job():
+    TaskWorker().generate_weekly_report()
+
+def run_all_jobs_now():
+    """Module-level function to run all jobs now"""
+    scheduler.run_all_jobs_now()
 
 # Global scheduler instance
 scheduler = TaskScheduler()

@@ -20,7 +20,7 @@ from scheduler.tasks import init_scheduler, shutdown_scheduler, run_all_jobs_now
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message$s'
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
