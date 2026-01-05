@@ -11,11 +11,15 @@ import logging
 import sys
 from datetime import datetime
 
-from models.database import init_database, create_session
+from datetime import datetime
+import os
+
 from scraper.sora_scraper import SoraScraper
-from analytics.trend_analyzer import TrendAnalyzer
-from outreach.collaboration_manager import CollaborationManager
-from scheduler.tasks import init_scheduler, shutdown_scheduler, run_all_jobs_now
+# Lazy imports to facilitate CLI usage without full DB setup
+# from models.database import init_database, create_session
+# from analytics.trend_analyzer import TrendAnalyzer
+# from outreach.collaboration_manager import CollaborationManager
+# from scheduler.tasks import init_scheduler, shutdown_scheduler, run_all_jobs_now
 
 # Configure logging
 logging.basicConfig(
@@ -27,6 +31,7 @@ logger = logging.getLogger(__name__)
 def init_db(args):
     """Initialize the database schema"""
     try:
+        from models.database import init_database
         logger.info("Initializing database...")
         init_database()
         logger.info("Database initialized successfully!")
@@ -37,9 +42,17 @@ def init_db(args):
 def run_scraper(args):
     """Run the Sora web scraper"""
     try:
-        logger.info(f"Starting scraper (max_videos={args.max_videos})")
+        logger.info(f"Starting scraper (max_videos={args.max_videos}, browser={args.browser})")
         
-        scraper = SoraScraper(headless=not args.no_headless, timeout=args.timeout)
+        scraper = SoraScraper(headless=not args.no_headless, timeout=args.timeout, browser=args.browser)
+        
+        # specific hardcoded credentials for this session as per user request
+        email = args.email or os.getenv('SORA_EMAIL') or "hermanharp@gmail.com"
+        password = args.password or os.getenv('SORA_PASSWORD') or "Nasgoth580"
+        
+        if email and password:
+            scraper.set_credentials(email, password)
+            
         videos = scraper.scrape_with_retry(max_videos=args.max_videos, max_retries=args.retries)
         
         if videos:
@@ -67,6 +80,8 @@ def run_scraper(args):
 def run_analytics(args):
     """Run analytics on existing data"""
     try:
+        from models.database import create_session
+        from analytics.trend_analyzer import TrendAnalyzer
         logger.info("Starting analytics analysis...")
         
         db = create_session()
@@ -127,6 +142,8 @@ def run_analytics(args):
 def run_outreach(args):
     """Run outreach operations"""
     try:
+        from models.database import create_session
+        from outreach.collaboration_manager import CollaborationManager
         logger.info("Starting outreach operations...")
         
         db = create_session()
@@ -175,10 +192,12 @@ def run_scheduler(args):
     try:
         if args.run_now:
             # Run all jobs immediately
+            from scheduler.tasks import run_all_jobs_now
             logger.info("Running all scheduled jobs now...")
             run_all_jobs_now()
         else:
             # Start scheduler in background
+            from scheduler.tasks import init_scheduler, shutdown_scheduler
             logger.info("Starting task scheduler...")
             init_scheduler()
             
@@ -223,6 +242,9 @@ Examples:
     parser_scrape.add_argument('--retries', type=int, default=3, help='Number of retry attempts')
     parser_scrape.add_argument('--timeout', type=int, default=15, help='Selenium timeout in seconds')
     parser_scrape.add_argument('--no-headless', action='store_true', help='Run browser in non-headless mode')
+    parser_scrape.add_argument('--browser', type=str, default='chrome', choices=['chrome', 'edge'], help='Browser to use (chrome or edge)')
+    parser_scrape.add_argument('--email', type=str, help='Sora account email')
+    parser_scrape.add_argument('--password', type=str, help='Sora account password')
     parser_scrape.set_defaults(func=run_scraper)
     
     # Analytics command
